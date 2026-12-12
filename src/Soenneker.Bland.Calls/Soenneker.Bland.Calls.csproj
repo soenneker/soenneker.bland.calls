@@ -47,6 +47,6 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Bland.Client" Version="11.0.1419" />
-        <PackageReference Include="Soenneker.Extensions.HttpClient" Version="11.0.4272" />
+        <PackageReference Include="Soenneker.Extensions.HttpClient" Version="11.0.4274" />
     </ItemGroup>
 </Project>
