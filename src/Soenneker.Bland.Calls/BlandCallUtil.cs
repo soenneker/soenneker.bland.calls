@@ -27,14 +27,15 @@ public sealed class BlandCallUtil : IBlandCallUtil
     {
         HttpClient client = await _blandClientUtil.Get(cancellationToken).NoSync();
 
-        return await client.SendToType<CreateCallResponse>(HttpMethod.Post, "calls", request, _logger, cancellationToken).NoSync();
+        return await client.SendToType(HttpMethod.Post, "calls", request,
+            BlandCallHttpJsonContext.Default.CreateCallRequest, BlandCallHttpJsonContext.Default.CreateCallResponse, _logger, cancellationToken).NoSync();
     }
 
     public async ValueTask<CallDetailsResponse?> Get(string id, CancellationToken cancellationToken = default)
     {
         HttpClient client = await _blandClientUtil.Get(cancellationToken).NoSync();
 
-        return await client.SendToType<CallDetailsResponse>($"calls/{id}", _logger, cancellationToken).NoSync();
+        return await client.SendToType(BlandCallHttpJsonContext.Default.CallDetailsResponse, $"calls/{id}", _logger, cancellationToken).NoSync();
     }
 
     public async ValueTask<CallsResponse?> Get(CallFilterRequest filter, CancellationToken cancellationToken = default)
@@ -43,20 +44,20 @@ public sealed class BlandCallUtil : IBlandCallUtil
 
         string uri = "calls" + filter.ToQueryString(BlandCallJsonContext.Default.CallFilterRequest);
 
-        return await client.SendToType<CallsResponse>(uri, _logger, cancellationToken).NoSync();
+        return await client.SendToType(BlandCallHttpJsonContext.Default.CallsResponse, uri, _logger, cancellationToken).NoSync();
     }
 
     public async ValueTask<CallStatusResponse?> Stop(string id, CancellationToken cancellationToken = default)
     {
         HttpClient client = await _blandClientUtil.Get(cancellationToken).NoSync();
 
-        return await client.SendToType<CallStatusResponse>(HttpMethod.Post, $"calls/{id}/stop", null, _logger, cancellationToken).NoSync();
+        return await client.SendToType(BlandCallHttpJsonContext.Default.CallStatusResponse, HttpMethod.Post, $"calls/{id}/stop", _logger, cancellationToken).NoSync();
     }
 
     public async ValueTask<CallStatusResponse?> StopAllActive(CancellationToken cancellationToken = default)
     {
         HttpClient client = await _blandClientUtil.Get(cancellationToken).NoSync();
 
-        return await client.SendToType<CallStatusResponse>(HttpMethod.Post, "calls/active/stop", null, _logger, cancellationToken).NoSync();
+        return await client.SendToType(BlandCallHttpJsonContext.Default.CallStatusResponse, HttpMethod.Post, "calls/active/stop", _logger, cancellationToken).NoSync();
     }
 }
