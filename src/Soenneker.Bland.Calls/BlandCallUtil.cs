@@ -5,6 +5,7 @@ using Soenneker.Bland.Calls.Responses;
 using Soenneker.Bland.Client.Abstract;
 using Soenneker.Extensions.HttpClient;
 using Soenneker.Extensions.ValueTask;
+using System.Globalization;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,9 +43,34 @@ public sealed class BlandCallUtil : IBlandCallUtil
     {
         HttpClient client = await _blandClientUtil.Get(cancellationToken).NoSync();
 
-        string uri = "calls" + filter.ToQueryString(BlandCallJsonContext.Default.CallFilterRequest);
-
+        string uri = GetCallsUri(filter);
         return await client.SendToType(BlandCallHttpJsonContext.Default.CallsResponse, uri, _logger, cancellationToken).NoSync();
+    }
+
+    private static string GetCallsUri(CallFilterRequest filter)
+    {
+        if (filter is
+        {
+            FromNumber: null, ToNumber: null, From: null, To: null, Limit: int limit, Ascending: bool ascending,
+            StartDate: null, EndDate: null, CreatedAt: null, BatchId: null, AnsweredBy: null, Inbound: null,
+            DurationGreaterThan: null, DurationLessThan: null, CampaignId: null
+        })
+        {
+            if (limit == 1000 && !ascending && filter.Completed is null)
+                return "calls?limit=1000&ascending=false";
+
+            string order = ascending ? "true" : "false";
+            string completed = filter.Completed switch
+            {
+                true => "&completed=true",
+                false => "&completed=false",
+                null => string.Empty
+            };
+
+            return string.Create(CultureInfo.InvariantCulture, $"calls?limit={limit}&ascending={order}{completed}");
+        }
+
+        return "calls" + filter.ToQueryString(BlandCallJsonContext.Default.CallFilterRequest);
     }
 
     public async ValueTask<CallStatusResponse?> Stop(string id, CancellationToken cancellationToken = default)

@@ -28,6 +28,18 @@ public class BlandCallUtilTests : HostedUnitTest
     { }
 
     [Test]
+    public async ValueTask Get_with_default_filter_preserves_limit_and_order(CancellationToken cancellationToken)
+    {
+        var handler = new RecordingHandler();
+        using var httpClient = new HttpClient(handler) {BaseAddress = new Uri("https://api.bland.ai/v1/")};
+        var util = new BlandCallUtil(new TestClientUtil(httpClient), NullLogger<BlandCallUtil>.Instance);
+
+        await util.Get(new CallFilterRequest(), cancellationToken: cancellationToken);
+
+        handler.RequestUri.Should().Be(new Uri("https://api.bland.ai/v1/calls?limit=1000&ascending=false"));
+    }
+
+    [Test]
     public async ValueTask Get_with_filter_uses_relative_calls_endpoint(CancellationToken cancellationToken)
     {
         var handler = new RecordingHandler();
@@ -37,6 +49,26 @@ public class BlandCallUtilTests : HostedUnitTest
         await util.Get(new CallFilterRequest {Limit = 25, Completed = true}, cancellationToken: cancellationToken);
 
         handler.RequestUri.Should().Be(new Uri("https://api.bland.ai/v1/calls?limit=25&ascending=false&completed=true"));
+    }
+
+    [Test]
+    public async ValueTask Paging_preserves_order_completion_and_nullable_filters(CancellationToken cancellationToken)
+    {
+        var handler = new RecordingHandler();
+        using var client = new HttpClient(handler) {BaseAddress = new Uri("https://api.bland.ai/v1/")};
+        var util = new BlandCallUtil(new TestClientUtil(client), NullLogger<BlandCallUtil>.Instance);
+
+        var filter = new CallFilterRequest {Limit = 25, Ascending = true};
+        await util.Get(filter, cancellationToken);
+        handler.RequestUri.Should().Be(new Uri("https://api.bland.ai/v1/calls?limit=25&ascending=true"));
+
+        filter.Completed = false;
+        await util.Get(filter, cancellationToken);
+        handler.RequestUri.Should().Be(new Uri("https://api.bland.ai/v1/calls?limit=25&ascending=true&completed=false"));
+
+        filter.Limit = null;
+        await util.Get(filter, cancellationToken);
+        handler.RequestUri.Should().Be(new Uri("https://api.bland.ai/v1/calls?ascending=true&completed=false"));
     }
 
     private sealed class RecordingHandler : HttpMessageHandler
