@@ -8,7 +8,7 @@ public class CallFilterRequest
 {
     /// <summary>
     /// Filter calls by the number they were dispatched from.
-    /// The number that initiated the call - the user’s phone number for inbound calls, 
+    /// The number that initiated the call - the userâ€™s phone number for inbound calls, 
     /// or the number your AI Agent called from for outbound calls.
     /// </summary>
     [JsonPropertyName("from_number")]
@@ -16,8 +16,8 @@ public class CallFilterRequest
 
     /// <summary>
     /// Filter calls by the number they were dispatched to.
-    /// The number that answered the call - the user’s phone number for outbound calls,
-    /// or your AI Agent’s number for inbound calls.
+    /// The number that answered the call - the userâ€™s phone number for outbound calls,
+    /// or your AI Agentâ€™s number for inbound calls.
     /// </summary>
     [JsonPropertyName("to_number")]
     public string? ToNumber { get; set; }
@@ -59,7 +59,7 @@ public class CallFilterRequest
     public string? EndDate { get; set; }
 
     /// <summary>
-    /// Get calls for a specific date. Can’t be used with end_date or start_date. Format: YYYY-MM-DD.
+    /// Get calls for a specific date. Canâ€™t be used with end_date or start_date. Format: YYYY-MM-DD.
     /// </summary>
     [JsonPropertyName("created_at")]
     public string? CreatedAt { get; set; }

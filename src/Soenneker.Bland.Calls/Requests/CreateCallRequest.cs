@@ -135,7 +135,7 @@ public class CreateCallRequest
     public List<Dictionary<string, string>>? Tools { get; set; } = new();
 
     /// <summary>
-    /// Dynamic requests to external APIs that can be used in the agent’s responses.
+    /// Dynamic requests to external APIs that can be used in the agentâ€™s responses.
     /// </summary>
     [JsonPropertyName("dynamic_data")]
     public List<BlandCallDynamicData>? DynamicData { get; set; } = new();
